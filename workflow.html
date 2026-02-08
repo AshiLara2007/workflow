@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LARA WORKFLOW FOR NAUGHTY DOG</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #060606;
+            --surface: rgba(22, 22, 22, 0.9);
+            --surface-bright: rgba(35, 35, 35, 0.98);
+            --accent: #a1ad85; /* TLOU Olive */
+            --accent-glow: rgba(161, 173, 133, 0.2);
+            --danger: #9e2a2a; 
+            --text: #e0e0e0;
+            --text-dim: #7a7a7a;
+            --border: rgba(255, 255, 255, 0.1);
+            --font-main: 'Inter', sans-serif;
+            --font-condensed: 'Roboto Condensed', sans-serif;
+        }
+
+        * { box-sizing: border-box; transition: all 0.2s ease; }
+
+        body {
+            background-color: var(--bg);
+            background-image: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.85)), url('https://wallpapercave.com/wp/wp6448338.jpg');
+            background-size: cover; background-attachment: fixed;
+            color: var(--text); font-family: var(--font-main); margin: 0; min-height: 100vh; overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        body::before {
+            content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/stardust.png'); opacity: 0.05; pointer-events: none; z-index: 2000;
+        }
+
+        nav {
+            position: sticky; top: 0; width: 100%; padding: 25px 60px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0,0,0,0.95); z-index: 100; border-bottom: 1px solid var(--border);
+        }
+
+        .nav-brand { font-family: var(--font-condensed); font-weight: 700; letter-spacing: 0.5em; text-transform: uppercase; font-size: 16px; }
+        .nav-links { display: flex; gap: 30px; }
+        .breadcrumb-item { font-family: var(--font-condensed); font-size: 12px; font-weight: 700; letter-spacing: 0.2em; color: var(--text-dim); text-transform: uppercase; cursor: pointer; }
+        .breadcrumb-item.active { color: var(--accent); }
+
+        .container { 
+            width: 100%;
+            max-width: 1000px; 
+            padding: 80px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hero { 
+            margin-bottom: 60px; 
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .motto { font-size: 10px; color: var(--accent); font-weight: 800; text-transform: uppercase; letter-spacing: 0.6em; margin-bottom: 15px; }
+        .hero h1 { font-family: var(--font-condensed); font-size: 64px; font-weight: 700; margin: 0; text-transform: uppercase; letter-spacing: 0.1em; line-height: 1.1; }
+
+        .card-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 25px; 
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .art-card { 
+            background: var(--surface); 
+            padding: 40px; 
+            border: 1px solid var(--border); 
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+        }
+        .art-card:hover { border-color: var(--accent); background: var(--surface-bright); transform: translateY(-5px); }
+        .art-card h2 { font-family: var(--font-condensed); font-size: 24px; text-transform: uppercase; margin: 0; letter-spacing: 0.05em; }
+
+        .task-node {
+            background: var(--surface); border: 1px solid var(--border); margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .task-timer-section {
+            background: rgba(0,0,0,0.3); border-bottom: 1px solid var(--border);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px;
+        }
+        
+        .timer-display { font-family: var(--font-condensed); font-size: 56px; font-weight: 700; color: #fff; line-height: 1; }
+        .timer-status { font-size: 10px; text-transform: uppercase; letter-spacing: 0.3em; color: var(--accent); margin-top: 12px; }
+        .timer-finished { color: var(--danger); }
+        
+        .task-main { padding: 40px; position: relative; width: 100%; display: flex; flex-direction: column; align-items: center;}
+        .task-main h2 { font-family: var(--font-condensed); font-size: 28px; text-transform: uppercase; margin: 0; color: #fff; }
+        .task-desc { font-size: 15px; color: var(--text-dim); margin-top: 15px; line-height: 1.6; max-width: 600px; }
+
+        .btn-group { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; justify-content: center; }
+        .btn-action {
+            background: transparent; border: 1px solid var(--border); color: #fff;
+            padding: 10px 24px; font-family: var(--font-condensed); font-size: 12px;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; cursor: pointer;
+        }
+        .btn-action:hover { background: #fff; color: #000; border-color: #fff; }
+        .btn-start { border-color: var(--accent); color: var(--accent); }
+        .btn-start:hover { background: var(--accent); color: #000; }
+        .btn-stop { border-color: var(--danger); color: var(--danger); }
+        .btn-stop:hover { background: var(--danger); color: #fff; }
+        .btn-terminate { border-color: #ffa500; color: #ffa500; }
+        .btn-terminate:hover { background: #ffa500; color: #000; }
+        
+        .upload-zone { margin-top: 30px; padding: 30px; border: 1px dashed var(--accent); background: rgba(161, 173, 133, 0.05); width: 100%; max-width: 500px; display: flex; flex-direction: column; align-items: center;}
+
+        .btn-elite {
+            background: var(--accent); color: #000; border: none; padding: 15px 40px;
+            font-family: var(--font-condensed); font-size: 14px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.25em; cursor: pointer;
+        }
+        .btn-elite:hover { opacity: 0.9; transform: scale(1.02); }
+
+        .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 450px; background: #080808; border: 1px solid var(--border); padding: 60px 40px; z-index: 2000; box-shadow: 0 0 50px rgba(0,0,0,0.8); text-align: center; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1999; backdrop-filter: blur(5px); }
+
+        input, textarea { width: 100%; padding: 15px 10px; margin-bottom: 30px; background: transparent; color: #fff; border: none; border-bottom: 1px solid var(--border); font-size: 16px; outline: none; text-align: center; }
+        input:focus { border-bottom-color: var(--accent); }
+
+        .hidden { display: none !important; }
+        .status-tag { background: var(--accent); color: #000; font-size: 10px; font-weight: 900; padding: 3px 8px; margin-left: 10px; vertical-align: middle; }
+
+        .portfolio-item { position: relative; border: 1px solid var(--border); background: #000; aspect-ratio: 16/9; overflow: hidden; width: 100%; }
+        .portfolio-item img { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; }
+        .portfolio-item:hover img { opacity: 1; transform: scale(1.05); }
+        .portfolio-label { position: absolute; bottom: 15px; width: 100%; text-align: center; font-family: var(--font-condensed); font-size: 13px; text-transform: uppercase; text-shadow: 0 2px 4px #000; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-brand">LARA WILLIAMS // SYSTEM_V1.0</div>
+    <div class="nav-links">
+        <div class="breadcrumb-item active" id="btn-home" onclick="navigate('months')">Registry</div>
+        <div class="breadcrumb-item hidden" id="nav-dates" onclick="navigate('dates')">Timeline</div>
+        <div class="breadcrumb-item hidden" id="nav-tasks" onclick="navigate('tasks')">Operations</div>
+        <div class="breadcrumb-item" onclick="navigate('portfolio')">Archive</div>
+    </div>
+</nav>
+
+<div class="container" id="view-months">
+    <div class="hero">
+        <div class="motto">Log_Index // Readiness Assessment</div>
+        <h1>Phase_Registry</h1>
+        <div class="btn-group" style="margin-top:40px;">
+            <button class="btn-elite" onclick="openModal('month')">Initialize New Phase</button>
+        </div>
+    </div>
+    <div class="card-grid" id="month-list"></div>
+</div>
+
+<div class="container hidden" id="view-dates">
+    <div class="hero">
+        <div class="motto" id="header-software">PIPELINE: UNKNOWN</div>
+        <h1 id="header-month-name">PHASE</h1>
+        <div class="btn-group" style="margin-top:40px;">
+            <button class="btn-elite" onclick="openModal('date')">Log New Session</button>
+            <button class="btn-action" onclick="navigate('months')">Back</button>
+        </div>
+    </div>
+    <div class="card-grid" id="date-list"></div>
+</div>
+
+<div class="container hidden" id="view-tasks">
+    <div class="hero">
+        <div class="motto">Live_Operation // Time Sensitive</div>
+        <h1 id="header-date-val">SESSION</h1>
+        <div class="btn-group" style="margin-top:40px;">
+            <button class="btn-elite" onclick="openModal('task')">Commit Objective</button>
+            <button class="btn-action" onclick="navigate('dates')">Timeline</button>
+        </div>
+    </div>
+    <div id="task-list" style="width: 100%;"></div>
+</div>
+
+<div class="container hidden" id="view-portfolio">
+    <div class="hero">
+        <div class="motto">Secured Intelligence Archive</div>
+        <h1>The_Archive</h1>
+    </div>
+    <div class="card-grid" id="portfolio-list"></div>
+</div>
+
+<!-- MODALS -->
+<div id="modal-month" class="modal hidden">
+    <h2 style="font-family: var(--font-condensed); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 30px;">New Phase</h2>
+    <input type="text" id="in-month-name" placeholder="Phase Designation">
+    <input type="text" id="in-software" placeholder="Technical Pipeline">
+    <button class="btn-elite" style="width:100%;" onclick="saveMonth()">Confirm</button>
+</div>
+
+<div id="modal-date" class="modal hidden">
+    <h2 style="font-family: var(--font-condensed); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 30px;">Session Date</h2>
+    <input type="date" id="in-date-val">
+    <button class="btn-elite" style="width:100%;" onclick="saveDate()">Add to Timeline</button>
+</div>
+
+<div id="modal-task" class="modal hidden">
+    <h2 style="font-family: var(--font-condensed); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 30px;">Objective Parameters</h2>
+    <input type="text" id="in-task-title" placeholder="Objective Title">
+    <textarea id="in-task-desc" placeholder="Operational Details" rows="2"></textarea>
+    <input type="number" id="in-task-timer" placeholder="Time Allocation (Minutes)">
+    <button class="btn-elite" style="width:100%;" onclick="saveTask()">Engage</button>
+</div>
+
+<div id="overlay" class="overlay hidden" onclick="closeAll()"></div>
+
+<script>
+    let appData = JSON.parse(localStorage.getItem('art_core_v9.6')) || { months: [] };
+    let curMonthIdx = null;
+    let curDateIdx = null;
+    let activeTimers = {};
+    let isAlarmPlaying = false;
+
+    const alarmAudio = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+    alarmAudio.loop = true;
+
+    function saveData() { 
+        localStorage.setItem('art_core_v9.6', JSON.stringify(appData)); 
+    }
+
+    function formatSafeDate(dateStr) {
+        const date = new Date(dateStr.replace(/-/g, '\/'));
+        return date.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }).toUpperCase();
+    }
+
+    function navigate(view) {
+        document.querySelectorAll('.container').forEach(v => v.classList.add('hidden'));
+        document.getElementById(`view-${view}`).classList.remove('hidden');
+        document.getElementById('nav-dates').classList.toggle('hidden', curMonthIdx === null);
+        document.getElementById('nav-tasks').classList.toggle('hidden', curDateIdx === null);
+        
+        document.querySelectorAll('.breadcrumb-item').forEach(i => i.classList.remove('active'));
+        if(view === 'months') renderMonths();
+        else if(view === 'dates') renderDates();
+        else if(view === 'tasks') renderTasks();
+        else if(view === 'portfolio') renderPortfolio();
+        window.scrollTo(0,0);
+    }
+
+    function openModal(id) {
+        document.getElementById(`modal-${id}`).classList.remove('hidden');
+        document.getElementById('overlay').classList.remove('hidden');
+    }
+
+    function closeAll() {
+        document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden'));
+        document.getElementById('overlay').classList.add('hidden');
+    }
+
+    function saveMonth() {
+        const n = document.getElementById('in-month-name').value;
+        const s = document.getElementById('in-software').value;
+        if(!n) return;
+        appData.months.push({ name: n, software: s, dates: [] });
+        saveData(); closeAll(); renderMonths();
+    }
+
+    function renderMonths() {
+        const list = document.getElementById('month-list'); list.innerHTML = '';
+        appData.months.forEach((m, i) => {
+            const card = document.createElement('div');
+            card.className = 'art-card';
+            card.onclick = () => { curMonthIdx = i; navigate('dates'); };
+            card.innerHTML = `<h2>${m.name}</h2><p style="color:var(--accent); font-size:10px; text-transform:uppercase; margin-top:10px; letter-spacing:0.2em;">${m.software}</p>`;
+            list.appendChild(card);
+        });
+    }
+
+    function saveDate() {
+        const dVal = document.getElementById('in-date-val').value;
+        if(!dVal) return;
+        appData.months[curMonthIdx].dates.push({ date: dVal, tasks: [] });
+        saveData(); closeAll(); renderDates();
+    }
+
+    function renderDates() {
+        const m = appData.months[curMonthIdx];
+        document.getElementById('header-month-name').innerText = m.name;
+        document.getElementById('header-software').innerText = `PIPELINE: ${m.software}`;
+        const list = document.getElementById('date-list'); list.innerHTML = '';
+        m.dates.forEach((d, i) => {
+            const card = document.createElement('div');
+            card.className = 'art-card';
+            card.onclick = () => { curDateIdx = i; navigate('tasks'); };
+            card.innerHTML = `<h2>${formatSafeDate(d.date)}</h2><p style="color:var(--accent); font-size:10px; margin-top:10px; letter-spacing:0.2em;">OPS: ${d.tasks.length}</p>`;
+            list.appendChild(card);
+        });
+    }
+
+    function saveTask() {
+        const t = document.getElementById('in-task-title').value;
+        const d = document.getElementById('in-task-desc').value;
+        const tm = parseInt(document.getElementById('in-task-timer').value) || 0;
+        appData.months[curMonthIdx].dates[curDateIdx].tasks.push({
+            id: Date.now(), title: t, desc: d, minutes: tm, secondsLeft: tm * 60, status: 'todo', isRunning: false, img: null, isFinal: false, isTerminated: false
+        });
+        saveData(); closeAll(); renderTasks();
+    }
+
+    function renderTasks() {
+        const d = appData.months[curMonthIdx].dates[curDateIdx];
+        document.getElementById('header-date-val').innerText = formatSafeDate(d.date);
+        const list = document.getElementById('task-list'); list.innerHTML = '';
+        
+        d.tasks.forEach(t => {
+            const node = document.createElement('div');
+            node.className = 'task-node';
+            
+            const m = Math.floor(t.secondsLeft / 60);
+            const s = t.secondsLeft % 60;
+            const timeStr = `${m}:${s < 10 ? '0'+s : s}`;
+            const isFinished = t.secondsLeft <= 0 || t.isTerminated;
+
+            node.innerHTML = `
+                <div class="task-timer-section">
+                    <div class="timer-display ${isFinished ? 'timer-finished' : ''}" id="disp-${t.id}">${timeStr}</div>
+                    <div class="timer-status" id="stat-${t.id}">${isFinished ? 'Operational End' : (t.isRunning ? 'Running' : 'Ready')}</div>
+                </div>
+                <div class="task-main">
+                    <h2>${t.title} ${t.isFinal ? '<span class="status-tag">MAIN_ART</span>' : ''}</h2>
+                    <p class="task-desc">${t.desc}</p>
+                    
+                    <div class="btn-group">
+                        ${!isFinished ? `
+                            <button class="btn-action btn-start" onclick="toggleTimer(${t.id})">${t.isRunning ? 'Pause' : 'Start'}</button>
+                            <button class="btn-action btn-terminate" onclick="terminateOperation(${t.id})">Terminate Operation</button>
+                        ` : ''}
+                        ${(t.secondsLeft <= 0 && isAlarmPlaying) ? `<button class="btn-action btn-stop" onclick="stopAlarm()">Stop Alarm</button>` : ''}
+                        <button class="btn-action" onclick="resetTimer(${t.id})">Reset</button>
+                        <button class="btn-action btn-stop" onclick="deleteTask(${t.id})">Purge</button>
+                    </div>
+
+                    ${isFinished ? `
+                        <div class="upload-zone">
+                            <input type="file" id="file-${t.id}" class="hidden" onchange="uploadImg(this, ${t.id})">
+                            <button class="btn-action" onclick="document.getElementById('file-${t.id}').click()">[ UPLOAD_ASSET ]</button>
+                            ${t.img ? `
+                                <div style="margin-top:20px; display:flex; align-items:center; justify-content:center; gap:12px; width:100%;">
+                                    <input type="checkbox" style="width:18px; height:18px; margin:0;" ${t.isFinal ? 'checked' : ''} onchange="markFinal(${t.id})">
+                                    <label style="font-size:11px; font-weight:800; letter-spacing:0.1em;">MARK AS MAIN ART (SEND TO ARCHIVE)</label>
+                                </div>
+                                <img src="${t.img}" style="width:100%; margin-top:30px; border:1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                            ` : ''}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            list.appendChild(node);
+            if(t.isRunning) startInternalTimer(t.id);
+        });
+    }
+
+    function toggleTimer(id) {
+        const t = appData.months[curMonthIdx].dates[curDateIdx].tasks.find(x => x.id === id);
+        t.isRunning = !t.isRunning;
+        if(!t.isRunning) clearInterval(activeTimers[id]);
+        saveData(); renderTasks();
+    }
+
+    function startInternalTimer(id) {
+        if(activeTimers[id]) clearInterval(activeTimers[id]);
+        activeTimers[id] = setInterval(() => {
+            const t = appData.months[curMonthIdx].dates[curDateIdx].tasks.find(x => x.id === id);
+            if(t && t.isRunning && t.secondsLeft > 0) {
+                t.secondsLeft--;
+                const disp = document.getElementById(`disp-${id}`);
+                if(disp) {
+                    const m = Math.floor(t.secondsLeft / 60);
+                    const s = t.secondsLeft % 60;
+                    disp.innerText = `${m}:${s < 10 ? '0'+s : s}`;
+                }
+                if(t.secondsLeft <= 0) {
+                    t.isRunning = false;
+                    clearInterval(activeTimers[id]);
+                    playAlarm();
+                    saveData(); renderTasks();
+                }
+            } else {
+                clearInterval(activeTimers[id]);
+            }
+        }, 1000);
+    }
+
+    function terminateOperation(id) {
+        const t = appData.months[curMonthIdx].dates[curDateIdx].tasks.find(x => x.id === id);
+        t.isRunning = false;
+        t.isTerminated = true;
+        clearInterval(activeTimers[id]);
+        saveData(); renderTasks();
+    }
+
+    function playAlarm() {
+        isAlarmPlaying = true;
+        alarmAudio.play();
+    }
+
+    function stopAlarm() {
+        isAlarmPlaying = false;
+        alarmAudio.pause();
+        alarmAudio.currentTime = 0;
+        renderTasks();
+    }
+
+    function uploadImg(input, taskId) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const t = appData.months[curMonthIdx].dates[curDateIdx].tasks.find(x => x.id === taskId);
+            t.img = e.target.result;
+            saveData(); renderTasks();
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+
+    function markFinal(id) {
+        const t = appData.months[curMonthIdx].dates[curDateIdx].tasks.find(x => x.id === id);
+        t.isFinal = !t.isFinal;
+        saveData(); renderTasks();
+    }
+
+    function resetTimer(id) {
+        const t = appData.months[curMonthIdx].dates[curDateIdx].tasks.find(x => x.id === id);
+        t.isRunning = false;
+        t.isTerminated = false;
+        t.secondsLeft = t.minutes * 60;
+        clearInterval(activeTimers[id]);
+        stopAlarm();
+        saveData(); renderTasks();
+    }
+
+    function deleteTask(id) {
+        appData.months[curMonthIdx].dates[curDateIdx].tasks = appData.months[curMonthIdx].dates[curDateIdx].tasks.filter(x => x.id !== id);
+        clearInterval(activeTimers[id]);
+        saveData(); renderTasks();
+    }
+
+    function renderPortfolio() {
+        const list = document.getElementById('portfolio-list'); list.innerHTML = '';
+        let count = 0;
+        appData.months.forEach(m => m.dates.forEach(d => d.tasks.forEach(t => {
+            if(t.isFinal && t.img) {
+                count++;
+                const div = document.createElement('div');
+                div.className = 'portfolio-item';
+                div.innerHTML = `<img src="${t.img}"><div class="portfolio-label">${t.title} // ${m.name}</div>`;
+                list.appendChild(div);
+            }
+        })));
+        if(!count) list.innerHTML = '<p style="color:var(--text-dim); text-align:center; grid-column:1/-1; padding:50px; font-size:12px; letter-spacing:0.1em;">NO SECURED ASSETS IN ARCHIVE</p>';
+    }
+
+    window.onload = () => navigate('months');
+</script>
+</body>
+</html>
